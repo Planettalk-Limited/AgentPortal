@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useLocale } from 'next-intl'
 import { api, User, ApiError, RegisterRequest } from '@/lib/api'
@@ -12,6 +12,8 @@ interface AuthContextType {
   error: string | null
   isAuthenticated: boolean
   isFirstSignIn: boolean
+  /** Marks the welcome pop-up as shown for this login, so other pages don't show it again. */
+  dismissFirstSignIn: () => void
   login: (email: string, password: string) => Promise<{ requires2FA: boolean; requiresEmailVerification?: boolean; requiresPartnerApproval?: boolean; rejected?: boolean; email?: string }>
   register: (data: RegisterRequest) => Promise<{ success: boolean; message: string; partnerType?: string; meetingBookingUrl?: string }>
   verify2FA: (email: string, code: string) => Promise<void>
@@ -60,6 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isFirstSignIn, setIsFirstSignIn] = useState(false)
+  const dismissFirstSignIn = useCallback(() => setIsFirstSignIn(false), [])
   const router = useRouter()
   const pathname = usePathname()
   const localeFromHook = useLocale()
@@ -402,6 +405,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     error,
     isAuthenticated: !!user,
     isFirstSignIn,
+    dismissFirstSignIn,
     login,
     register,
     verify2FA,

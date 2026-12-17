@@ -17,18 +17,20 @@ const AuthenticatedLayout = ({ children }: AuthenticatedLayoutProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [showWelcomeModal, setShowWelcomeModal] = useState(false)
   const [showWhatsAppModal, setShowWhatsAppModal] = useState(false)
-  const { user, loading, isFirstSignIn } = useAuth()
+  const { user, loading, isFirstSignIn, dismissFirstSignIn } = useAuth()
 
-  // Check if we should show the welcome message for new users based on API flag
+  // The API says when to welcome a partner (their first two logins). Show it once per
+  // login: clearing the flag stops the dashboard, agent and admin layouts, which each
+  // mount their own copy of this component, from showing it again on every page.
   useEffect(() => {
     if (user && !loading && isFirstSignIn) {
-      // Show welcome message for first-time sign in
       const timer = setTimeout(() => {
         setShowWelcomeModal(true)
+        dismissFirstSignIn()
       }, 1000)
       return () => clearTimeout(timer)
     }
-  }, [user, loading, isFirstSignIn])
+  }, [user, loading, isFirstSignIn, dismissFirstSignIn])
 
   // Check if we should show the WhatsApp modal after welcome message
   useEffect(() => {
